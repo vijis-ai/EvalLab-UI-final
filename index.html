@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flex EvalLab — AI Evaluation Workspace</title>
+    <meta
+      name="description"
+      content="Enterprise AI evaluation workbench for Flex Company to manage test suites, execute multi-harness Promptfoo runs, inspect 9 core safety and quality metrics, and compare run regressions."
+    />
+    <meta property="og:title" content="Flex EvalLab — AI Evaluation Workspace" />
+    <meta
+      property="og:description"
+      content="Enterprise AI evaluation workbench for Flex Company to manage test suites, execute multi-harness Promptfoo runs, inspect 9 core safety and quality metrics, and compare run regressions."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('flex-evallab-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F9FAFB] text-[#111827] dark:bg-[#0B0F19] dark:text-[#F9FAFB] antialiased selection:bg-[#2563EB]/15 selection:text-[#1D4ED8] dark:selection:bg-[#3B82F6]/25 dark:selection:text-[#93C5FD]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "Flex EvalLab — AI Evaluation Workspace",
+  "description": "Enterprise AI evaluation workbench for Flex Company to manage test suites, execute multi-harness Promptfoo runs, inspect 9 core safety and quality metrics, and compare run regressions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

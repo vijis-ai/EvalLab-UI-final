@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   Bell,
@@ -153,13 +154,20 @@ export function Layout({
   return (
     <div className="min-h-screen flex bg-[#F9FAFB] dark:bg-[#0B0F19] text-[#111827] dark:text-[#F9FAFB]">
       {/* Mobile Sidebar Backdrop */}
-      {mobileNavOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={() => setMobileNavOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            key="mobile-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
       {/* Desktop Rail Spacer so hover-expand overlays cleanly without shifting content */}
       <div aria-hidden="true" className="hidden lg:block shrink-0 w-[84px]" />
@@ -171,12 +179,12 @@ export function Layout({
         onMouseLeave={() => setSidebarHovered(false)}
         className={`${
           mobileNavOpen ? 'fixed inset-y-0 left-0 z-50 flex w-[240px]' : 'hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-40'
-        } flex-col bg-white dark:bg-[#111827] border-r border-[#E5E7EB] dark:border-[#1F2937] shrink-0 lg:transition-[width] lg:duration-150 overflow-hidden ${
+        } flex-col bg-white dark:bg-[#111827] border-r border-[#E5E7EB] dark:border-[#1F2937] shrink-0 lg:transition-[width,box-shadow] lg:duration-200 lg:ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden ${
           !mobileNavOpen
             ? isDesktopExpanded
-              ? 'lg:w-[240px] lg:shadow-lg'
-              : 'lg:w-[84px]'
-            : ''
+              ? 'lg:w-[240px] lg:shadow-xl'
+              : 'lg:w-[84px] lg:shadow-none'
+            : 'shadow-xl'
         }`}
       >
         {/* Brand Header */}
@@ -193,11 +201,11 @@ export function Layout({
               setSidebarHovered(false);
             }}
             aria-label="Flex EvalLab Home"
-            className={`flex items-center min-w-0 focus-visible:outline-2 focus-visible:outline-[#2563EB] rounded ${
+            className={`group flex items-center min-w-0 focus-visible:outline-2 focus-visible:outline-[#2563EB] rounded active:scale-[0.97] transition-transform duration-150 ${
               showExpandedNav ? 'gap-2.5 text-left' : 'flex-col justify-center gap-0.5'
             }`}
           >
-            <div className="w-7 h-7 rounded-md bg-[#2563EB] dark:bg-[#3B82F6] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">
+            <div className="w-7 h-7 rounded-md bg-[#2563EB] dark:bg-[#3B82F6] text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0 transition-transform duration-150 group-hover:scale-105">
               Fx
             </div>
             {showExpandedNav ? (
@@ -217,7 +225,7 @@ export function Layout({
             type="button"
             onClick={() => setMobileNavOpen(false)}
             aria-label="Close navigation menu"
-            className="lg:hidden p-1.5 rounded text-[#6B7280] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
+            className="lg:hidden p-1.5 rounded text-[#6B7280] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB] transition-colors active:scale-95"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -250,7 +258,7 @@ export function Layout({
                 }}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full h-12 flex rounded-md font-medium whitespace-nowrap ${
+                className={`group w-full h-12 flex rounded-md font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
                   showExpandedNav
                     ? 'flex-row items-center gap-3 px-3 text-sm'
                     : 'flex-col items-center justify-center gap-1 px-1 text-[10px] leading-tight'
@@ -260,7 +268,7 @@ export function Layout({
                     : 'text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:text-[#111827] dark:hover:text-[#F9FAFB]'
                 } focus-visible:outline-2 focus-visible:outline-[#2563EB]`}
               >
-                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Icon className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-105" aria-hidden="true" />
                 {showExpandedNav ? (
                   <span className="truncate">{item.label}</span>
                 ) : (
@@ -289,13 +297,13 @@ export function Layout({
                 setSidebarHovered(false);
               }}
               aria-label="Templates"
-              className={`w-full h-12 flex rounded-md font-medium text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:text-[#111827] dark:hover:text-[#F9FAFB] whitespace-nowrap ${
+              className={`group w-full h-12 flex rounded-md font-medium text-[#4B5563] dark:text-[#9CA3AF] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:text-[#111827] dark:hover:text-[#F9FAFB] whitespace-nowrap transition-[background-color,color,transform] duration-150 active:scale-[0.98] ${
                 showExpandedNav
                   ? 'flex-row items-center gap-3 px-3 text-sm'
                   : 'flex-col items-center justify-center gap-1 px-1 text-[10px] leading-tight'
               } focus-visible:outline-2 focus-visible:outline-[#2563EB]`}
             >
-              <FileCode2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <FileCode2 className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-105" aria-hidden="true" />
               <span className="truncate max-w-full">Templates</span>
             </button>
           </div>
@@ -376,75 +384,82 @@ export function Layout({
                 </kbd>
               </div>
 
-              {searchFocused && searchQuery.trim().length > 0 && (
-                <div
-                  role="listbox"
-                  aria-label="Global search results"
-                  className="absolute right-0 top-10 w-80 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-lg overflow-hidden z-40"
-                >
-                  {searchResults.matchedRuns.length === 0 &&
-                  searchResults.matchedSuites.length === 0 ? (
-                    <div className="p-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                      No runs or test suites matched "{searchQuery}".
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#1F2937]">
-                      {searchResults.matchedRuns.length > 0 && (
-                        <div className="p-2">
-                          <div className="px-2 py-1 text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
-                            Evaluation Runs
+              <AnimatePresence>
+                {searchFocused && searchQuery.trim().length > 0 && (
+                  <motion.div
+                    key="search-results"
+                    role="listbox"
+                    aria-label="Global search results"
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 top-10 w-80 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-lg overflow-hidden z-40 origin-top-right"
+                  >
+                    {searchResults.matchedRuns.length === 0 &&
+                    searchResults.matchedSuites.length === 0 ? (
+                      <div className="p-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                        No runs or test suites matched "{searchQuery}".
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#E5E7EB] dark:divide-[#1F2937]">
+                        {searchResults.matchedRuns.length > 0 && (
+                          <div className="p-2">
+                            <div className="px-2 py-1 text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                              Evaluation Runs
+                            </div>
+                            {searchResults.matchedRuns.map((r) => (
+                              <button
+                                key={r.id}
+                                type="button"
+                                onClick={() => {
+                                  onOpenRunDetail(r.id);
+                                  setSearchFocused(false);
+                                  setSearchQuery('');
+                                }}
+                                className="w-full text-left px-2 py-1.5 rounded hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors flex items-center justify-between gap-2"
+                              >
+                                <span className="text-xs font-medium text-[#111827] dark:text-[#F9FAFB] truncate">
+                                  {r.runName}
+                                </span>
+                                <span className="font-mono tabular-nums text-[11px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
+                                  {r.status === 'COMPLETED' ? `${r.overallScore.toFixed(1)}` : r.status}
+                                </span>
+                              </button>
+                            ))}
                           </div>
-                          {searchResults.matchedRuns.map((r) => (
-                            <button
-                              key={r.id}
-                              type="button"
-                              onClick={() => {
-                                onOpenRunDetail(r.id);
-                                setSearchFocused(false);
-                                setSearchQuery('');
-                              }}
-                              className="w-full text-left px-2 py-1.5 rounded hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] flex items-center justify-between gap-2"
-                            >
-                              <span className="text-xs font-medium text-[#111827] dark:text-[#F9FAFB] truncate">
-                                {r.runName}
-                              </span>
-                              <span className="font-mono tabular-nums text-[11px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
-                                {r.status === 'COMPLETED' ? `${r.overallScore.toFixed(1)}` : r.status}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {searchResults.matchedSuites.length > 0 && (
-                        <div className="p-2">
-                          <div className="px-2 py-1 text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
-                            Test Suites
+                        )}
+                        {searchResults.matchedSuites.length > 0 && (
+                          <div className="p-2">
+                            <div className="px-2 py-1 text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                              Test Suites
+                            </div>
+                            {searchResults.matchedSuites.map((s) => (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => {
+                                  onSelectTab('run-eval');
+                                  setSearchFocused(false);
+                                  setSearchQuery('');
+                                }}
+                                className="w-full text-left px-2 py-1.5 rounded hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors flex items-center justify-between gap-2"
+                              >
+                                <span className="text-xs font-medium text-[#111827] dark:text-[#F9FAFB] truncate">
+                                  {s.name}
+                                </span>
+                                <span className="font-mono tabular-nums text-[11px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
+                                  {s.caseCount} cases
+                                </span>
+                              </button>
+                            ))}
                           </div>
-                          {searchResults.matchedSuites.map((s) => (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => {
-                                onSelectTab('run-eval');
-                                setSearchFocused(false);
-                                setSearchQuery('');
-                              }}
-                              className="w-full text-left px-2 py-1.5 rounded hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] flex items-center justify-between gap-2"
-                            >
-                              <span className="text-xs font-medium text-[#111827] dark:text-[#F9FAFB] truncate">
-                                {s.name}
-                              </span>
-                              <span className="font-mono tabular-nums text-[11px] text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
-                                {s.caseCount} cases
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Global Active Runs Progress Widget */}
@@ -457,12 +472,12 @@ export function Layout({
                 }}
                 aria-expanded={activeRunsOpen}
                 aria-label={`Active evaluation runs: ${activeRuns.length} running`}
-                className="inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
               >
                 <Activity
                   className={`w-3.5 h-3.5 shrink-0 ${
                     activeRuns.length > 0
-                      ? 'text-[#2563EB] dark:text-[#60A5FA]'
+                      ? 'text-[#2563EB] dark:text-[#60A5FA] animate-pulse'
                       : 'text-[#6B7280] dark:text-[#9CA3AF]'
                   }`}
                   aria-hidden="true"
@@ -475,7 +490,7 @@ export function Layout({
                     <span className="hidden sm:inline-flex items-center gap-1.5">
                       <span className="w-14 h-1.5 rounded-full bg-[#E5E7EB] dark:bg-[#1F2937] overflow-hidden">
                         <span
-                          className="block h-full bg-[#2563EB] dark:bg-[#3B82F6] transition-all duration-300"
+                          className="block h-full bg-[#2563EB] dark:bg-[#3B82F6] transition-[width] duration-300 ease-out"
                           style={{ width: `${activeProgressPct}%` }}
                         />
                       </span>
@@ -491,69 +506,76 @@ export function Layout({
                 )}
               </button>
 
-              {activeRunsOpen && (
-                <div
-                  role="dialog"
-                  aria-label="Global Active Runs Progress"
-                  className="absolute right-0 top-10 w-80 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-lg overflow-hidden z-40"
-                >
-                  <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#1F2937] flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
-                      Active Evaluations (Max 3 Workers)
-                    </span>
-                    <span className="font-mono tabular-nums text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
-                      {activeRuns.length} / 3
-                    </span>
-                  </div>
+              <AnimatePresence>
+                {activeRunsOpen && (
+                  <motion.div
+                    key="active-runs-popover"
+                    role="dialog"
+                    aria-label="Global Active Runs Progress"
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 top-10 w-80 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-lg overflow-hidden z-40 origin-top-right"
+                  >
+                    <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#1F2937] flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
+                        Active Evaluations (Max 3 Workers)
+                      </span>
+                      <span className="font-mono tabular-nums text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+                        {activeRuns.length} / 3
+                      </span>
+                    </div>
 
-                  {activeRuns.length === 0 ? (
-                    <div className="p-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                      <p>No background evaluations running right now.</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveRunsOpen(false);
-                          onSelectTab('run-eval');
-                        }}
-                        className="mt-2.5 text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline"
-                      >
-                        Configure & Launch Evaluation
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#1F2937]">
-                      {activeRuns.map((run) => {
-                        const pct =
-                          run.totalCases > 0
-                            ? Math.round((run.completedCases / run.totalCases) * 100)
-                            : 0;
-                        return (
-                          <div key={run.id} className="p-3.5 space-y-2">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-medium text-[#111827] dark:text-[#F9FAFB] truncate">
-                                {run.runName}
-                              </span>
-                              <RunStatusIndicator status={run.status} />
+                    {activeRuns.length === 0 ? (
+                      <div className="p-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                        <p>No background evaluations running right now.</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveRunsOpen(false);
+                            onSelectTab('run-eval');
+                          }}
+                          className="mt-2.5 text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline"
+                        >
+                          Configure & Launch Evaluation
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#E5E7EB] dark:divide-[#1F2937]">
+                        {activeRuns.map((run) => {
+                          const pct =
+                            run.totalCases > 0
+                              ? Math.round((run.completedCases / run.totalCases) * 100)
+                              : 0;
+                          return (
+                            <div key={run.id} className="p-3.5 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-medium text-[#111827] dark:text-[#F9FAFB] truncate">
+                                  {run.runName}
+                                </span>
+                                <RunStatusIndicator status={run.status} />
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] dark:bg-[#1F2937] overflow-hidden">
+                                <div
+                                  className="h-full bg-[#2563EB] dark:bg-[#3B82F6] transition-[width] duration-300 ease-out"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <div className="flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums">
+                                <span>
+                                  {run.completedCases} / {run.totalCases} cases
+                                </span>
+                                <span>{pct}%</span>
+                              </div>
                             </div>
-                            <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] dark:bg-[#1F2937] overflow-hidden">
-                              <div
-                                className="h-full bg-[#2563EB] dark:bg-[#3B82F6] transition-all duration-300"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <div className="flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums">
-                              <span>
-                                {run.completedCases} / {run.totalCases} cases
-                              </span>
-                              <span>{pct}%</span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
+                          );
+                        })}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Completion Notifications */}
@@ -566,7 +588,7 @@ export function Layout({
                 }}
                 aria-expanded={notifOpen}
                 aria-label={`Notifications (${unreadCount} unread)`}
-                className="relative p-2 rounded-md text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F9FAFB] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors"
+                className="relative p-2 rounded-md text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F9FAFB] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-[background-color,color,transform] duration-150 active:scale-95"
               >
                 <Bell className="w-4 h-4" aria-hidden="true" />
                 {unreadCount > 0 && (
@@ -576,63 +598,70 @@ export function Layout({
                 )}
               </button>
 
-              {notifOpen && (
-                <div
-                  role="dialog"
-                  aria-label="Evaluation Notifications"
-                  className="absolute right-0 top-10 w-80 sm:w-96 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-lg overflow-hidden z-40"
-                >
-                  <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#1F2937] flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
-                      Evaluation Notifications
-                    </span>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={onMarkAllRead}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline"
-                      >
-                        <Check className="w-3 h-3" aria-hidden="true" />
-                        <span>Mark all read</span>
-                      </button>
-                    )}
-                  </div>
-
-                  {notifications.length === 0 ? (
-                    <div className="p-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                      No notifications yet.
-                    </div>
-                  ) : (
-                    <div className="max-h-80 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#1F2937]">
-                      {notifications.map((n) => (
+              <AnimatePresence>
+                {notifOpen && (
+                  <motion.div
+                    key="notifications-popover"
+                    role="dialog"
+                    aria-label="Evaluation Notifications"
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute right-0 top-10 w-80 sm:w-96 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-lg overflow-hidden z-40 origin-top-right"
+                  >
+                    <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-[#1F2937] flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
+                        Evaluation Notifications
+                      </span>
+                      {unreadCount > 0 && (
                         <button
-                          key={n.id}
                           type="button"
-                          onClick={() => {
-                            onNotificationClick(n);
-                            setNotifOpen(false);
-                          }}
-                          className={`w-full text-left px-4 py-3 hover:bg-[#F9FAFB] dark:hover:bg-[#1F2937]/60 transition-colors ${
-                            !n.read ? 'bg-[#2563EB]/[0.04] dark:bg-[#3B82F6]/[0.08]' : ''
-                          }`}
+                          onClick={onMarkAllRead}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB] truncate">
-                              {n.runName}
-                            </span>
-                            <span className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums shrink-0">
-                              {formatRelativeTime(n.timestamp)}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF] mt-1 leading-snug">
-                            {n.message}
-                          </p>
+                          <Check className="w-3 h-3" aria-hidden="true" />
+                          <span>Mark all read</span>
                         </button>
-                      ))}
+                      )}
                     </div>
-                  )}
-                </div>
-              )}
+
+                    {notifications.length === 0 ? (
+                      <div className="p-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                        No notifications yet.
+                      </div>
+                    ) : (
+                      <div className="max-h-80 overflow-y-auto divide-y divide-[#E5E7EB] dark:divide-[#1F2937]">
+                        {notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => {
+                              onNotificationClick(n);
+                              setNotifOpen(false);
+                            }}
+                            className={`w-full text-left px-4 py-3 hover:bg-[#F9FAFB] dark:hover:bg-[#1F2937]/60 transition-colors ${
+                              !n.read ? 'bg-[#2563EB]/[0.04] dark:bg-[#3B82F6]/[0.08]' : ''
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB] truncate">
+                                {n.runName}
+                              </span>
+                              <span className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums shrink-0">
+                                {formatRelativeTime(n.timestamp)}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF] mt-1 leading-snug">
+                              {n.message}
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Light / Dark Theme Toggle Switch */}
@@ -642,7 +671,7 @@ export function Layout({
               aria-checked={theme === 'dark'}
               onClick={onToggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] text-xs font-medium text-[#374151] dark:text-[#D1D5DB] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] text-xs font-medium text-[#374151] dark:text-[#D1D5DB] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
             >
               {theme === 'dark' ? (
                 <>

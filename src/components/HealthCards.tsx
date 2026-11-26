@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import {
   CheckCircle2,
   Cpu,
@@ -59,7 +60,7 @@ export function HealthCards({ services, isRefreshing, onRefresh }: HealthCardsPr
           type="button"
           onClick={onRefresh}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -70,18 +71,21 @@ export function HealthCards({ services, isRefreshing, onRefresh }: HealthCardsPr
       </div>
 
       <div className="p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        {services.map((service) => {
+        {services.map((service, idx) => {
           const Icon = ICON_MAP[service.id];
           const isHealthy = service.status === 'HEALTHY';
 
           return (
-            <div
+            <motion.div
               key={service.id}
-              className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4 flex flex-col justify-between gap-3"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              className="group rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4 flex flex-col justify-between gap-3 transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#D1D5DB] dark:hover:border-[#374151] hover:shadow-xs"
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-md bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] flex items-center justify-center text-[#374151] dark:text-[#D1D5DB] shrink-0">
+                  <div className="w-8 h-8 rounded-md bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] flex items-center justify-center text-[#374151] dark:text-[#D1D5DB] shrink-0 transition-transform duration-150 group-hover:scale-105">
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
@@ -125,7 +129,7 @@ export function HealthCards({ services, isRefreshing, onRefresh }: HealthCardsPr
                   {service.latencyMs} ms
                 </span>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

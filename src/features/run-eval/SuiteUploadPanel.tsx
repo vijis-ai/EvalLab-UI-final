@@ -1,4 +1,5 @@
 import { ChangeEvent, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -186,7 +187,7 @@ export function SuiteUploadPanel({
         <button
           type="button"
           onClick={onOpenTemplates}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
         >
           <FileCode2 className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Templates</span>
@@ -204,7 +205,7 @@ export function SuiteUploadPanel({
           aria-label="Upload Test Suite CSV"
         />
 
-        <div className="p-4 rounded-lg border border-dashed border-[#D1D5DB] dark:border-[#374151] bg-[#F9FAFB] dark:bg-[#0B0F19]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-lg border border-dashed border-[#D1D5DB] dark:border-[#374151] bg-[#F9FAFB] dark:bg-[#0B0F19]/60 hover:border-[#2563EB]/60 dark:hover:border-[#3B82F6]/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
               Upload Universal Test Suite CSV
@@ -216,7 +217,7 @@ export function SuiteUploadPanel({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#111827] dark:text-[#F9FAFB] bg-white dark:bg-[#111827] border border-[#D1D5DB] dark:border-[#374151] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#111827] dark:text-[#F9FAFB] bg-white dark:bg-[#111827] border border-[#D1D5DB] dark:border-[#374151] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-[background-color,border-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
           >
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Choose CSV</span>
@@ -258,95 +259,121 @@ export function SuiteUploadPanel({
         </div>
 
         {/* Actionable Row/Column Validation Errors */}
-        {uploadErrors.length > 0 && (
-          <div
-            role="alert"
-            className="p-3 rounded-md bg-[#FEF2F2] dark:bg-[#7F1D1D]/20 border border-[#FECACA] dark:border-[#991B1B] text-xs space-y-1.5"
-          >
-            <div className="flex items-center gap-1.5 font-semibold text-[#B91C1C] dark:text-[#FCA5A5]">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Upload validation failed ({uploadErrors.length} issues)</span>
-            </div>
-            <ul className="space-y-1 pl-5 list-disc font-mono text-[11px] text-[#991B1B] dark:text-[#FECACA]">
-              {uploadErrors.map((err, i) => (
-                <li key={`${err.row}-${err.column}-${i}`}>{err.message}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <AnimatePresence>
+          {uploadErrors.length > 0 && (
+            <motion.div
+              key="upload-errors"
+              role="alert"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="p-3 rounded-md bg-[#FEF2F2] dark:bg-[#7F1D1D]/20 border border-[#FECACA] dark:border-[#991B1B] text-xs space-y-1.5"
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-[#B91C1C] dark:text-[#FCA5A5]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Upload validation failed ({uploadErrors.length} issues)</span>
+              </div>
+              <ul className="space-y-1 pl-5 list-disc font-mono text-[11px] text-[#991B1B] dark:text-[#FECACA]">
+                {uploadErrors.map((err, i) => (
+                  <li key={`${err.row}-${err.column}-${i}`}>{err.message}</li>
+                ))}
+              </ul>
+            </motion.div>
+          )}
 
-        {/* Duplicate SHA-256 Hash Warning */}
-        {duplicateAlert && (
-          <div
-            role="status"
-            className="p-3 rounded-md bg-[#FFFBEB] dark:bg-[#78350F]/20 border border-[#FDE68A] dark:border-[#92400E] text-xs space-y-1"
-          >
-            <div className="flex items-center gap-1.5 font-semibold text-[#92400E] dark:text-[#FCD34D]">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Duplicate Suite Detected by SHA-256 Content Hash</span>
-            </div>
-            <p className="text-[#78350F] dark:text-[#FDE68A] leading-relaxed">
-              "{duplicateAlert.uploadedFileName}" matches existing suite{' '}
-              <strong className="font-semibold">{duplicateAlert.existingSuite.name}</strong> (
-              <code className="font-mono">{shortHash(duplicateAlert.existingSuite.contentSha256)}</code>
-              ) after canonical BOM/CRLF normalization. Reusing existing saved suite.
-            </p>
-          </div>
-        )}
+          {/* Duplicate SHA-256 Hash Warning */}
+          {duplicateAlert && (
+            <motion.div
+              key="duplicate-alert"
+              role="status"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="p-3 rounded-md bg-[#FFFBEB] dark:bg-[#78350F]/20 border border-[#FDE68A] dark:border-[#92400E] text-xs space-y-1"
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-[#92400E] dark:text-[#FCD34D]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Duplicate Suite Detected by SHA-256 Content Hash</span>
+              </div>
+              <p className="text-[#78350F] dark:text-[#FDE68A] leading-relaxed">
+                "{duplicateAlert.uploadedFileName}" matches existing suite{' '}
+                <strong className="font-semibold">{duplicateAlert.existingSuite.name}</strong> (
+                <code className="font-mono">{shortHash(duplicateAlert.existingSuite.contentSha256)}</code>
+                ) after canonical BOM/CRLF normalization. Reusing existing saved suite.
+              </p>
+            </motion.div>
+          )}
 
-        {/* Upload Success Banner */}
-        {uploadSuccessMsg && (
-          <div
-            role="status"
-            className="p-3 rounded-md bg-[#F0FDF4] dark:bg-[#14532D]/20 border border-[#BBF7D0] dark:border-[#166534] text-xs flex items-start gap-2 text-[#166534] dark:text-[#86EFAC]"
-          >
-            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{uploadSuccessMsg}</span>
-          </div>
-        )}
+          {/* Upload Success Banner */}
+          {uploadSuccessMsg && (
+            <motion.div
+              key="upload-success"
+              role="status"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="p-3 rounded-md bg-[#F0FDF4] dark:bg-[#14532D]/20 border border-[#BBF7D0] dark:border-[#166534] text-xs flex items-start gap-2 text-[#166534] dark:text-[#86EFAC]"
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{uploadSuccessMsg}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Derived Suite Generator Banner when selected harnesses are a strict subset */}
-      {canCreateDerived && selectedSuite && (
-        <div className="p-4 border-b border-[#E5E7EB] dark:border-[#1F2937] bg-[#2563EB]/[0.04] dark:bg-[#3B82F6]/[0.08] space-y-2.5">
-          <div className="flex items-start gap-2">
-            <GitBranch
-              className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
-                Subset Harnesses Selected — Generate Derived Suite
-              </p>
-              <p className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
-                Save a reusable subset filtered strictly to{' '}
-                {selectedHarnesses.map((h) => HARNESS_META[h].shortLabel).join(' + ')} with parent lineage to{' '}
-                <span className="font-medium text-[#111827] dark:text-[#F9FAFB]">
-                  {selectedSuite.name}
-                </span>
-                .
-              </p>
+      <AnimatePresence>
+        {canCreateDerived && selectedSuite && (
+          <motion.div
+            key="derived-suite-banner"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="p-4 border-b border-[#E5E7EB] dark:border-[#1F2937] bg-[#2563EB]/[0.04] dark:bg-[#3B82F6]/[0.08] space-y-2.5"
+          >
+            <div className="flex items-start gap-2">
+              <GitBranch
+                className="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#111827] dark:text-[#F9FAFB]">
+                  Subset Harnesses Selected — Generate Derived Suite
+                </p>
+                <p className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
+                  Save a reusable subset filtered strictly to{' '}
+                  {selectedHarnesses.map((h) => HARNESS_META[h].shortLabel).join(' + ')} with parent lineage to{' '}
+                  <span className="font-medium text-[#111827] dark:text-[#F9FAFB]">
+                    {selectedSuite.name}
+                  </span>
+                  .
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              value={derivedNameOverride || defaultDerivedName}
-              onChange={(e) => setDerivedNameOverride(e.target.value)}
-              aria-label="Derived suite name"
-              className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white dark:bg-[#111827] border border-[#D1D5DB] dark:border-[#374151] rounded-md text-[#111827] dark:text-[#F9FAFB] focus:outline-none focus:border-[#2563EB]"
-            />
-            <button
-              type="button"
-              onClick={handleSaveDerivedSuite}
-              className="px-3 py-1.5 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0"
-            >
-              Save Derived Suite
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={derivedNameOverride || defaultDerivedName}
+                onChange={(e) => setDerivedNameOverride(e.target.value)}
+                aria-label="Derived suite name"
+                className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white dark:bg-[#111827] border border-[#D1D5DB] dark:border-[#374151] rounded-md text-[#111827] dark:text-[#F9FAFB] focus:outline-none focus:border-[#2563EB] transition-colors"
+              />
+              <button
+                type="button"
+                onClick={handleSaveDerivedSuite}
+                className="px-3 py-1.5 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0"
+              >
+                Save Derived Suite
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Searchable & Scrollable Saved Suites Selector */}
       <div className="p-3.5 border-b border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB]/70 dark:bg-[#0B0F19]/50 space-y-2">
@@ -415,7 +442,7 @@ export function SuiteUploadPanel({
                 key={suite.id}
                 role="option"
                 aria-selected={isSelected}
-                className={`p-3 rounded-lg border flex items-start justify-between gap-3 transition-colors ${
+                className={`p-3 rounded-lg border flex items-start justify-between gap-3 transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-xs ${
                   isSelected
                     ? 'border-[#2563EB] dark:border-[#3B82F6] bg-[#2563EB]/[0.05] dark:bg-[#3B82F6]/[0.12]'
                     : 'border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19]/80 hover:border-[#D1D5DB] dark:hover:border-[#374151] hover:bg-white dark:hover:bg-[#111827]'
@@ -428,9 +455,9 @@ export function SuiteUploadPanel({
                 >
                   <div className="flex items-center gap-2">
                     <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
+                      className={`w-2 h-2 rounded-full shrink-0 transition-[background-color,transform] duration-150 ${
                         isSelected
-                          ? 'bg-[#2563EB] dark:bg-[#3B82F6]'
+                          ? 'bg-[#2563EB] dark:bg-[#3B82F6] scale-110'
                           : 'bg-[#D1D5DB] dark:bg-[#4B5563]'
                       }`}
                       aria-hidden="true"

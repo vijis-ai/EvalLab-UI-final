@@ -138,9 +138,9 @@ export function RunDetailPage({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F9FAFB] mb-2"
+            className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F9FAFB] transition-colors mb-2"
           >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" aria-hidden="true" />
             <span>Back to Run History</span>
           </button>
 
@@ -221,7 +221,7 @@ export function RunDetailPage({
           <button
             type="button"
             onClick={() => onReuseRun(run)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F9FAFB] dark:hover:bg-[#1F2937] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F9FAFB] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Reuse/Edit</span>
@@ -229,7 +229,7 @@ export function RunDetailPage({
           <button
             type="button"
             onClick={() => onCompareWithRun(run.id)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F9FAFB] dark:hover:bg-[#1F2937] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F9FAFB] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
           >
             <GitCompareArrows className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Compare</span>
@@ -237,7 +237,7 @@ export function RunDetailPage({
           <button
             type="button"
             onClick={() => onRunAgain(run)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Run Again</span>
@@ -314,7 +314,7 @@ export function RunDetailPage({
               key={fmt}
               type="button"
               onClick={() => handleExport(fmt)}
-              className="px-2.5 py-1 text-xs font-mono font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors uppercase"
+              className="px-2.5 py-1 text-xs font-mono font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-[border-color,color,transform] duration-150 active:scale-95 uppercase"
             >
               {fmt === 'markdown' ? 'MD' : fmt}
             </button>

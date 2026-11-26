@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'motion/react';
 
 export interface TooltipMetaItem {
   label: string;
@@ -195,65 +196,76 @@ export function Tooltip({
               position: 'fixed',
               top: `${pos.top}px`,
               left: `${pos.left}px`,
-              opacity: pos.ready ? 1 : 0,
+              visibility: pos.ready ? 'visible' : 'hidden',
             }}
-            className={`pointer-events-none z-[100] transition-opacity duration-100 ${
-              isStructured
-                ? 'w-[328px] max-w-[calc(100vw-24px)] rounded-lg bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#374151] shadow-xl ring-1 ring-black/[0.05] dark:ring-white/[0.06] text-left'
-                : 'max-w-[300px] rounded-md bg-[#111827] dark:bg-[#1E293B] border border-[#1F2937] dark:border-[#334155] text-[#F9FAFB] shadow-lg px-2.5 py-1.5 text-[11px] leading-snug text-left'
-            }`}
+            className="pointer-events-none z-[100]"
           >
-            {isStructured ? (
-              <div>
-                {heading && (
-                  <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19]/80 rounded-t-lg">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">
-                      {heading}
-                    </span>
-                  </div>
-                )}
-                <dl className="px-3 py-2.5 space-y-1.5 text-[11px]">
-                  {items!.map((item) => (
-                    <div
-                      key={item.label}
-                      className="grid grid-cols-[76px_1fr] items-baseline gap-2"
-                    >
-                      <dt className="font-medium text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
-                        {item.label}
-                      </dt>
-                      <dd
-                        className={`text-[#111827] dark:text-[#F9FAFB] break-words leading-snug ${
-                          item.mono ? 'font-mono tabular-nums text-[10.5px]' : 'font-medium'
-                        }`}
-                      >
-                        {item.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ) : (
-              <div className="break-words">{content}</div>
-            )}
-
-            {/* Directional Caret */}
-            <span
-              aria-hidden="true"
-              style={{ left: `${pos.arrowLeft}px` }}
-              className={`absolute w-2 h-2 -ml-1 rotate-45 ${
-                pos.actualPlacement === 'top'
-                  ? '-bottom-[5px] border-r border-b'
-                  : '-top-[5px] border-l border-t'
-              } ${
+            <motion.div
+              initial={{ opacity: 0, y: pos.actualPlacement === 'top' ? 4 : -4, scale: 0.98 }}
+              animate={
+                pos.ready
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 0, y: pos.actualPlacement === 'top' ? 4 : -4, scale: 0.98 }
+              }
+              transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              className={`relative ${
                 isStructured
-                  ? pos.actualPlacement === 'top'
-                    ? 'bg-white dark:bg-[#111827] border-[#E5E7EB] dark:border-[#374151]'
-                    : heading
-                    ? 'bg-[#F9FAFB] dark:bg-[#0B0F19] border-[#E5E7EB] dark:border-[#374151]'
-                    : 'bg-white dark:bg-[#111827] border-[#E5E7EB] dark:border-[#374151]'
-                  : 'bg-[#111827] dark:bg-[#1E293B] border-[#1F2937] dark:border-[#334155]'
+                  ? 'w-[328px] max-w-[calc(100vw-24px)] rounded-lg bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#374151] shadow-xl ring-1 ring-black/[0.05] dark:ring-white/[0.06] text-left'
+                  : 'max-w-[300px] rounded-md bg-[#111827] dark:bg-[#1E293B] border border-[#1F2937] dark:border-[#334155] text-[#F9FAFB] shadow-lg px-2.5 py-1.5 text-[11px] leading-snug text-left'
               }`}
-            />
+            >
+              {isStructured ? (
+                <div>
+                  {heading && (
+                    <div className="px-3 py-2 border-b border-[#E5E7EB] dark:border-[#1F2937] bg-[#F9FAFB] dark:bg-[#0B0F19]/80 rounded-t-lg">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">
+                        {heading}
+                      </span>
+                    </div>
+                  )}
+                  <dl className="px-3 py-2.5 space-y-1.5 text-[11px]">
+                    {items!.map((item) => (
+                      <div
+                        key={item.label}
+                        className="grid grid-cols-[76px_1fr] items-baseline gap-2"
+                      >
+                        <dt className="font-medium text-[#6B7280] dark:text-[#9CA3AF] shrink-0">
+                          {item.label}
+                        </dt>
+                        <dd
+                          className={`text-[#111827] dark:text-[#F9FAFB] break-words leading-snug ${
+                            item.mono ? 'font-mono tabular-nums text-[10.5px]' : 'font-medium'
+                          }`}
+                        >
+                          {item.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : (
+                <div className="break-words">{content}</div>
+              )}
+
+              {/* Directional Caret */}
+              <span
+                aria-hidden="true"
+                style={{ left: `${pos.arrowLeft}px` }}
+                className={`absolute w-2 h-2 -ml-1 rotate-45 ${
+                  pos.actualPlacement === 'top'
+                    ? '-bottom-[5px] border-r border-b'
+                    : '-top-[5px] border-l border-t'
+                } ${
+                  isStructured
+                    ? pos.actualPlacement === 'top'
+                      ? 'bg-white dark:bg-[#111827] border-[#E5E7EB] dark:border-[#374151]'
+                      : heading
+                      ? 'bg-[#F9FAFB] dark:bg-[#0B0F19] border-[#E5E7EB] dark:border-[#374151]'
+                      : 'bg-white dark:bg-[#111827] border-[#E5E7EB] dark:border-[#374151]'
+                    : 'bg-[#111827] dark:bg-[#1E293B] border-[#1F2937] dark:border-[#334155]'
+                }`}
+              />
+            </motion.div>
           </div>,
           document.body
         )}

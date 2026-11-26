@@ -294,7 +294,7 @@ export function HistoryPage({
                             type="button"
                             onClick={() => onViewRun(run.id)}
                             aria-label={`View ${run.runName}`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#2563EB]/10 transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#2563EB]/10 transition-[background-color,color,transform] duration-150 active:scale-95"
                           >
                             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>View</span>
@@ -303,7 +303,7 @@ export function HistoryPage({
                             type="button"
                             onClick={() => onReuseRun(run)}
                             aria-label={`Reuse or edit ${run.runName}`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-[background-color,color,transform] duration-150 active:scale-95"
                           >
                             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Reuse</span>
@@ -312,7 +312,7 @@ export function HistoryPage({
                             type="button"
                             onClick={() => onRunAgain(run)}
                             aria-label={`Run ${run.runName} again`}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-[background-color,color,transform] duration-150 active:scale-95"
                           >
                             <Play className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Run Again</span>

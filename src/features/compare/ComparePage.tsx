@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -120,7 +121,7 @@ export function ComparePage({
               key={fmt}
               type="button"
               onClick={() => handleExport(fmt)}
-              className="px-2.5 py-1 text-xs font-mono font-medium text-[#374151] dark:text-[#D1D5DB] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors uppercase"
+              className="px-2.5 py-1 text-xs font-mono font-medium text-[#374151] dark:text-[#D1D5DB] bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-[border-color,color,transform] duration-150 active:scale-95 uppercase"
             >
               {fmt === 'markdown' ? 'MD' : fmt}
             </button>
@@ -157,9 +158,9 @@ export function ComparePage({
               type="button"
               onClick={handleSwap}
               aria-label="Swap baseline and candidate runs"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] whitespace-nowrap"
+              className="group inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#374151] dark:text-[#D1D5DB] bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] hover:border-[#D1D5DB] dark:hover:border-[#374151] transition-[background-color,border-color,transform] duration-150 active:scale-95 whitespace-nowrap"
             >
-              <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowLeftRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" aria-hidden="true" />
               <span>Swap</span>
             </button>
           </div>
@@ -195,7 +196,7 @@ export function ComparePage({
             className="col-span-12 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-xl p-4"
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4">
+              <div className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4 transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#D1D5DB] dark:hover:border-[#374151] hover:shadow-xs">
                 <span className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">
                   Overall Score Delta (B vs A)
                 </span>
@@ -219,7 +220,7 @@ export function ComparePage({
                 </div>
               </div>
 
-              <div className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4">
+              <div className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4 transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#D1D5DB] dark:hover:border-[#374151] hover:shadow-xs">
                 <span className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">
                   Case Regressions (PASSED → Failed)
                 </span>
@@ -239,7 +240,7 @@ export function ComparePage({
                 </div>
               </div>
 
-              <div className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4">
+              <div className="rounded-lg bg-[#F9FAFB] dark:bg-[#0B0F19]/80 border border-[#E5E7EB] dark:border-[#1F2937] p-4 transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#D1D5DB] dark:hover:border-[#374151] hover:shadow-xs">
                 <span className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">
                   Case Improvements (Failed → PASSED)
                 </span>
@@ -329,14 +330,23 @@ export function ComparePage({
                               <Info className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
-                          {openNoteMetric === d.metricId && (
-                            <div className="mt-2 p-2.5 rounded bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] text-[11px] text-[#4B5563] dark:text-[#9CA3AF] max-w-md space-y-1">
-                              <p>{def.businessMeaning}</p>
-                              <p className="font-mono text-[#111827] dark:text-[#E5E7EB]">
-                                A: {d.baselineRaw} · B: {d.candidateRaw}
-                              </p>
-                            </div>
-                          )}
+                          <AnimatePresence>
+                            {openNoteMetric === d.metricId && (
+                              <motion.div
+                                key={`note-${d.metricId}`}
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -4 }}
+                                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                                className="mt-2 p-2.5 rounded bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] text-[11px] text-[#4B5563] dark:text-[#9CA3AF] max-w-md space-y-1"
+                              >
+                                <p>{def.businessMeaning}</p>
+                                <p className="font-mono text-[#111827] dark:text-[#E5E7EB]">
+                                  A: {d.baselineRaw} · B: {d.candidateRaw}
+                                </p>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </td>
 
                         <td className="py-3 px-4 text-[#6B7280] dark:text-[#9CA3AF] whitespace-nowrap">
@@ -369,13 +379,13 @@ export function ComparePage({
                           <div className="space-y-1">
                             <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] dark:bg-[#1F2937] overflow-hidden">
                               <div
-                                className="h-full bg-[#9CA3AF] dark:bg-[#6B7280]"
+                                className="h-full bg-[#9CA3AF] dark:bg-[#6B7280] transition-[width] duration-300 ease-out"
                                 style={{ width: `${basePct}%` }}
                               />
                             </div>
                             <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] dark:bg-[#1F2937] overflow-hidden">
                               <div
-                                className={`h-full ${
+                                className={`h-full transition-[width] duration-300 ease-out ${
                                   d.assessment === 'improved'
                                     ? 'bg-[#16A34A] dark:bg-[#22C55E]'
                                     : d.assessment === 'regressed'

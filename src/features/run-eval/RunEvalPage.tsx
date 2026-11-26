@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   Cpu,
@@ -69,6 +70,15 @@ export function RunEvalPage({
   const [formError, setFormError] = useState<string | null>(null);
 
   const [duplicateConfigModal, setDuplicateConfigModal] = useState<EvaluationRun | null>(null);
+
+  useEffect(() => {
+    if (!duplicateConfigModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDuplicateConfigModal(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [duplicateConfigModal]);
 
   // Apply Reuse/Edit pre-populated configuration from Run History
   useEffect(() => {
@@ -312,14 +322,21 @@ export function RunEvalPage({
             </span>
           </div>
 
-          {formError && (
-            <div
-              role="alert"
-              className="p-3 rounded-md bg-[#FEF2F2] dark:bg-[#7F1D1D]/20 border border-[#FECACA] dark:border-[#991B1B] text-xs text-[#B91C1C] dark:text-[#FCA5A5]"
-            >
-              {formError}
-            </div>
-          )}
+          <AnimatePresence>
+            {formError && (
+              <motion.div
+                key="form-error"
+                role="alert"
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="p-3 rounded-md bg-[#FEF2F2] dark:bg-[#7F1D1D]/20 border border-[#FECACA] dark:border-[#991B1B] text-xs text-[#B91C1C] dark:text-[#FCA5A5]"
+              >
+                {formError}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Form Submission Footer */}
@@ -338,7 +355,7 @@ export function RunEvalPage({
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md transition-[background-color,transform] duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Launch Evaluation</span>
@@ -359,95 +376,111 @@ export function RunEvalPage({
       </div>
 
       {/* Existing Configuration Check Modal */}
-      {duplicateConfigModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="dup-config-modal-title"
-        >
-          <div className="w-full max-w-lg bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-lg shadow-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E5E7EB] dark:border-[#1F2937] flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle
-                  className="w-5 h-5 text-[#D97706] dark:text-[#FBBF24] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h2
-                    id="dup-config-modal-title"
-                    className="text-sm font-semibold text-[#111827] dark:text-[#F9FAFB]"
-                  >
-                    Identical Configuration Already Evaluated
-                  </h2>
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                    Matching suite, harnesses, guardrail, and gateway configuration hash found.
+      <AnimatePresence>
+        {duplicateConfigModal && (
+          <motion.div
+            key="dup-config-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setDuplicateConfigModal(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[1px]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dup-config-modal-title"
+          >
+            <motion.div
+              key="dup-config-panel"
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1F2937] rounded-xl shadow-xl overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-[#E5E7EB] dark:border-[#1F2937] flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle
+                    className="w-5 h-5 text-[#D97706] dark:text-[#FBBF24] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h2
+                      id="dup-config-modal-title"
+                      className="text-sm font-semibold text-[#111827] dark:text-[#F9FAFB]"
+                    >
+                      Identical Configuration Already Evaluated
+                    </h2>
+                    <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
+                      Matching suite, harnesses, guardrail, and gateway configuration hash found.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDuplicateConfigModal(null)}
+                  aria-label="Close duplicate configuration dialog"
+                  className="p-1 rounded text-[#6B7280] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB] transition-colors active:scale-95"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-3 text-xs">
+                <div className="p-3.5 rounded-md bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#111827] dark:text-[#F9FAFB]">
+                      {duplicateConfigModal.runName}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+                      #{duplicateConfigModal.configHash}
+                    </span>
+                  </div>
+                  <p className="text-[#4B5563] dark:text-[#9CA3AF] font-mono tabular-nums">
+                    Last run {formatRelativeTime(duplicateConfigModal.startedAt)} — Pass Rate{' '}
+                    {duplicateConfigModal.summaryMetrics.pass_rate.value.toFixed(1)}% · Overall Score{' '}
+                    {duplicateConfigModal.overallScore.toFixed(1)}
                   </p>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDuplicateConfigModal(null)}
-                aria-label="Close duplicate configuration dialog"
-                className="p-1 rounded text-[#6B7280] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-[#F9FAFB]"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-3 text-xs">
-              <div className="p-3.5 rounded-md bg-[#F9FAFB] dark:bg-[#0B0F19] border border-[#E5E7EB] dark:border-[#1F2937] space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#111827] dark:text-[#F9FAFB]">
-                    {duplicateConfigModal.runName}
-                  </span>
-                  <span className="font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
-                    #{duplicateConfigModal.configHash}
-                  </span>
-                </div>
-                <p className="text-[#4B5563] dark:text-[#9CA3AF] font-mono tabular-nums">
-                  Last run {formatRelativeTime(duplicateConfigModal.startedAt)} — Pass Rate{' '}
-                  {duplicateConfigModal.summaryMetrics.pass_rate.value.toFixed(1)}% · Overall Score{' '}
-                  {duplicateConfigModal.overallScore.toFixed(1)}
+                <p className="text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed">
+                  You can open the previous run results immediately to avoid redundant execution, or trigger a fresh run under "{runName.trim()}".
                 </p>
               </div>
-              <p className="text-[#4B5563] dark:text-[#9CA3AF] leading-relaxed">
-                You can open the previous run results immediately to avoid redundant execution, or trigger a fresh run under "{runName.trim()}".
-              </p>
-            </div>
 
-            <div className="px-5 py-3.5 bg-[#F9FAFB] dark:bg-[#0B0F19] border-t border-[#E5E7EB] dark:border-[#1F2937] flex flex-wrap items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setDuplicateConfigModal(null)}
-                className="px-3 py-1.5 text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F9FAFB]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const id = duplicateConfigModal.id;
-                  setDuplicateConfigModal(null);
-                  onViewRun(id);
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#111827] dark:text-[#F9FAFB] bg-white dark:bg-[#111827] border border-[#D1D5DB] dark:border-[#374151] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937]"
-              >
-                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>View Existing Results</span>
-              </button>
-              <button
-                type="button"
-                onClick={executeLaunch}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md"
-              >
-                <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Run Again</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="px-5 py-3.5 bg-[#F9FAFB] dark:bg-[#0B0F19] border-t border-[#E5E7EB] dark:border-[#1F2937] flex flex-wrap items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDuplicateConfigModal(null)}
+                  className="px-3 py-1.5 text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F9FAFB] transition-colors active:scale-95"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = duplicateConfigModal.id;
+                    setDuplicateConfigModal(null);
+                    onViewRun(id);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#111827] dark:text-[#F9FAFB] bg-white dark:bg-[#111827] border border-[#D1D5DB] dark:border-[#374151] rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F2937] transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>View Existing Results</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={executeLaunch}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] rounded-md transition-[background-color,transform] duration-150 active:scale-[0.98]"
+                >
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Run Again</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { CheckCircle2, X } from 'lucide-react';
 import {
   AppNotification,
@@ -99,11 +100,13 @@ export default function App() {
   const handleSelectTab = useCallback((tab: NavTab) => {
     setActiveTab(tab);
     setSelectedRunId(null);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const handleOpenRunDetail = useCallback((runId: string) => {
     setActiveTab('history');
     setSelectedRunId(runId);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const handleRefreshHealth = useCallback(() => {
@@ -312,8 +315,11 @@ export default function App() {
 
   const allRunNames = useMemo(() => runs.map((r) => r.runName), [runs]);
 
+  const viewKey =
+    activeTab === 'history' && selectedRun ? `run-detail-${selectedRun.id}` : activeTab;
+
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Layout
         activeTab={activeTab}
         selectedRunName={selectedRun?.runName ?? null}
@@ -328,66 +334,76 @@ export default function App() {
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       >
-        {activeTab === 'dashboard' && (
-          <DashboardPage
-            runs={runs}
-            healthServices={healthServices}
-            isRefreshingHealth={isRefreshingHealth}
-            onRefreshHealth={handleRefreshHealth}
-            onViewRun={handleOpenRunDetail}
-            onNavigateRunEval={() => handleSelectTab('run-eval')}
-            onNavigateHistory={() => handleSelectTab('history')}
-            onNavigateCompare={() => handleSelectTab('compare')}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={viewKey}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {activeTab === 'dashboard' && (
+              <DashboardPage
+                runs={runs}
+                healthServices={healthServices}
+                isRefreshingHealth={isRefreshingHealth}
+                onRefreshHealth={handleRefreshHealth}
+                onViewRun={handleOpenRunDetail}
+                onNavigateRunEval={() => handleSelectTab('run-eval')}
+                onNavigateHistory={() => handleSelectTab('history')}
+                onNavigateCompare={() => handleSelectTab('compare')}
+              />
+            )}
 
-        {activeTab === 'run-eval' && (
-          <RunEvalPage
-            suites={suites}
-            runs={runs}
-            reuseDraft={reuseDraft}
-            onClearReuseDraft={() => setReuseDraft(null)}
-            onAddSuite={handleAddSuite}
-            onLaunchRun={handleLaunchRun}
-            onViewRun={handleOpenRunDetail}
-            onOpenTemplates={() => setTemplateModalOpen(true)}
-          />
-        )}
+            {activeTab === 'run-eval' && (
+              <RunEvalPage
+                suites={suites}
+                runs={runs}
+                reuseDraft={reuseDraft}
+                onClearReuseDraft={() => setReuseDraft(null)}
+                onAddSuite={handleAddSuite}
+                onLaunchRun={handleLaunchRun}
+                onViewRun={handleOpenRunDetail}
+                onOpenTemplates={() => setTemplateModalOpen(true)}
+              />
+            )}
 
-        {activeTab === 'history' && selectedRun && (
-          <RunDetailPage
-            run={selectedRun}
-            allRunNames={allRunNames}
-            onBack={() => setSelectedRunId(null)}
-            onRenameRun={handleRenameRun}
-            onReuseRun={handleReuseRun}
-            onRunAgain={handleRunAgain}
-            onCompareWithRun={handleCompareWithRun}
-            onExportSuccess={(fmt) =>
-              showToast(`Exported ${selectedRun.runName} report as ${fmt.toUpperCase()}.`)
-            }
-          />
-        )}
+            {activeTab === 'history' && selectedRun && (
+              <RunDetailPage
+                run={selectedRun}
+                allRunNames={allRunNames}
+                onBack={() => setSelectedRunId(null)}
+                onRenameRun={handleRenameRun}
+                onReuseRun={handleReuseRun}
+                onRunAgain={handleRunAgain}
+                onCompareWithRun={handleCompareWithRun}
+                onExportSuccess={(fmt) =>
+                  showToast(`Exported ${selectedRun.runName} report as ${fmt.toUpperCase()}.`)
+                }
+              />
+            )}
 
-        {activeTab === 'history' && !selectedRun && (
-          <HistoryPage
-            runs={runs}
-            onViewRun={handleOpenRunDetail}
-            onReuseRun={handleReuseRun}
-            onRunAgain={handleRunAgain}
-            onRenameRun={handleRenameRun}
-          />
-        )}
+            {activeTab === 'history' && !selectedRun && (
+              <HistoryPage
+                runs={runs}
+                onViewRun={handleOpenRunDetail}
+                onReuseRun={handleReuseRun}
+                onRunAgain={handleRunAgain}
+                onRenameRun={handleRenameRun}
+              />
+            )}
 
-        {activeTab === 'compare' && (
-          <ComparePage
-            runs={runs}
-            initialBaselineId={compareBaselineId}
-            onExportSuccess={(fmt) =>
-              showToast(`Exported run comparison report as ${fmt.toUpperCase()}.`)
-            }
-          />
-        )}
+            {activeTab === 'compare' && (
+              <ComparePage
+                runs={runs}
+                initialBaselineId={compareBaselineId}
+                onExportSuccess={(fmt) =>
+                  showToast(`Exported run comparison report as ${fmt.toUpperCase()}.`)
+                }
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </Layout>
 
       {/* Starter Templates Modal */}
@@ -398,24 +414,31 @@ export default function App() {
       />
 
       {/* Clean Non-Intrusive Toast Banner */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm bg-[#111827] dark:bg-[#F9FAFB] text-white dark:text-[#111827] px-4 py-3 rounded-lg shadow-lg border border-[#374151] dark:border-[#E5E7EB] flex items-center gap-2.5 text-xs font-medium"
-        >
-          <CheckCircle2 className="w-4 h-4 text-[#4ADE80] dark:text-[#16A34A] shrink-0" aria-hidden="true" />
-          <span className="leading-snug">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            aria-label="Dismiss notification"
-            className="ml-1 p-0.5 rounded opacity-75 hover:opacity-100"
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key="app-toast"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed bottom-5 right-5 z-50 max-w-sm bg-[#111827] dark:bg-[#F9FAFB] text-white dark:text-[#111827] px-4 py-3 rounded-lg shadow-lg border border-[#374151] dark:border-[#E5E7EB] flex items-center gap-2.5 text-xs font-medium"
           >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-    </>
+            <CheckCircle2 className="w-4 h-4 text-[#4ADE80] dark:text-[#16A34A] shrink-0" aria-hidden="true" />
+            <span className="leading-snug">{toastMessage}</span>
+            <button
+              type="button"
+              onClick={() => setToastMessage(null)}
+              aria-label="Dismiss notification"
+              className="ml-1 p-0.5 rounded opacity-75 hover:opacity-100 transition-opacity active:scale-95"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

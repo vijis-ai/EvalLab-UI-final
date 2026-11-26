@@ -48,12 +48,12 @@ export function HarnessSelector({
               aria-checked={isSelected}
               disabled={isUnavailableInSuite}
               onClick={() => toggleHarness(harness)}
-              className={`text-left p-3.5 rounded-lg border transition-colors flex flex-col justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
+              className={`text-left p-3.5 rounded-lg border transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out flex flex-col justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
                 isUnavailableInSuite
                   ? 'opacity-45 cursor-not-allowed bg-[#F9FAFB] dark:bg-[#0B0F19] border-[#E5E7EB] dark:border-[#1F2937]'
                   : isSelected
-                  ? 'bg-[#2563EB]/[0.06] dark:bg-[#3B82F6]/[0.12] border-[#2563EB] dark:border-[#3B82F6]'
-                  : 'bg-white dark:bg-[#111827] border-[#E5E7EB] dark:border-[#1F2937] hover:border-[#9CA3AF] dark:hover:border-[#4B5563]'
+                  ? 'bg-[#2563EB]/[0.06] dark:bg-[#3B82F6]/[0.12] border-[#2563EB] dark:border-[#3B82F6] hover:-translate-y-0.5 hover:shadow-xs active:scale-[0.985]'
+                  : 'bg-white dark:bg-[#111827] border-[#E5E7EB] dark:border-[#1F2937] hover:border-[#9CA3AF] dark:hover:border-[#4B5563] hover:-translate-y-0.5 hover:shadow-xs active:scale-[0.985]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 w-full">
@@ -61,13 +61,18 @@ export function HarnessSelector({
                   {meta.label}
                 </span>
                 <span
-                  className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
+                  className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-[background-color,border-color,transform] duration-150 ${
                     isSelected
-                      ? 'bg-[#2563EB] dark:bg-[#3B82F6] border-[#2563EB] dark:border-[#3B82F6] text-white'
-                      : 'border-[#D1D5DB] dark:border-[#4B5563] bg-white dark:bg-[#0B0F19]'
+                      ? 'bg-[#2563EB] dark:bg-[#3B82F6] border-[#2563EB] dark:border-[#3B82F6] text-white scale-100'
+                      : 'border-[#D1D5DB] dark:border-[#4B5563] bg-white dark:bg-[#0B0F19] scale-95'
                   }`}
                 >
-                  {isSelected && <Check className="w-3 h-3" aria-hidden="true" />}
+                  <Check
+                    className={`w-3 h-3 transition-[opacity,transform] duration-150 ${
+                      isSelected ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                    }`}
+                    aria-hidden="true"
+                  />
                 </span>
               </div>
 

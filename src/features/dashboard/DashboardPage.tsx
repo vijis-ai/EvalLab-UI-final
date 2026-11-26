@@ -175,9 +175,6 @@ export function DashboardPage({
           <h1 className="text-xl font-bold tracking-tight text-[#111827] dark:text-[#F9FAFB]">
             Evaluation Operations Dashboard
           </h1>
-          <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
-            Flex Company AI safety, grounding, and harness performance overview across Promptfoo STANDARD runs.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
